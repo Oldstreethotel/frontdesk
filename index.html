@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Old Street Hotel · Front desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f1;--surface:#fff;--ink:#16211f;--muted:#5f6f6b;--line:#d5dedb;--ok:#0f7a5a;--bad:#b83a2e;--accent:#16211f;--accent-ink:#fff;
+--booked:#dbe7ff;--booked-ink:#1d3f8a;--in:#d7f2e7;--in-ink:#0b5b42;--out:#e6e9e8;--out-ink:#56625f;--today:#fff6d6}
+@media (prefers-color-scheme:dark){:root{--bg:#111a18;--surface:#192523;--ink:#e8f0ee;--muted:#9bb0ab;--line:#2c3d3a;--ok:#4cc9a0;--bad:#ff8a7a;--accent:#e8f0ee;--accent-ink:#111a18;
+--booked:#22345c;--booked-ink:#c7d8ff;--in:#173f33;--in-ink:#9ff0cf;--out:#28322f;--out-ink:#a8b8b4;--today:#3a3522}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;font-weight:800;margin:0}
+h2{font-size:1.05rem;font-weight:600;margin:0 0 12px}
+.sub{color:var(--muted);margin:0}
+.small{font-size:.82rem;color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+input,select,button,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.primary{padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+.ghost{white-space:nowrap;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.ghost[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.danger{color:var(--bad)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.85rem;font-weight:600;color:var(--muted)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.empty{color:var(--muted);padding:12px 0}
+.lk{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.9rem;padding:2px 4px;text-decoration:underline}
+.lk:hover{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{display:block;font-size:1.6rem;font-weight:800;line-height:1.2}
+.cols{display:grid;gap:16px}
+@media(min-width:900px){.cols{grid-template-columns:repeat(3,1fr)}}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.s-booked{background:var(--booked);color:var(--booked-ink)}
+.s-in{background:var(--in);color:var(--in-ink)}
+.s-out{background:var(--out);color:var(--out-ink)}
+.s-cancelled{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.owe{color:var(--bad);font-weight:600}
+.paid{color:var(--ok)}
+/* calendar */
+.cal{border-collapse:separate;border-spacing:0;min-width:900px;table-layout:fixed}
+.cal th,.cal td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;height:42px;text-align:center;font-size:.8rem}
+.cal th{padding:4px 2px;font-weight:600}
+.cal th.room,.cal td.room{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;padding:4px 8px;width:110px}
+.cal td.room b{display:block;font-size:.95rem;color:var(--ink)}
+.cal .tdy{background:var(--today)}
+.cal td.free{cursor:pointer}
+.cal td.free:hover{background:var(--bg)}
+.cal .bk{display:block;margin:3px 2px;padding:3px 6px;border-radius:6px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:0;width:calc(100% - 4px);font:inherit;font-size:.8rem;font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+/* form */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+@media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+.formcols{display:grid;gap:16px}
+@media(min-width:900px){.formcols{grid-template-columns:1.2fr 1fr}}
+.msg{min-height:1.4em;font-size:.9rem;margin-top:8px}
+.msg.err{color:var(--bad)}
+.msg.okm{color:var(--ok)}
+.sum{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.sum:last-child{border:0}
+.warn{border:1px solid var(--bad);color:var(--bad);background:var(--surface);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(980px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
+.dbody{padding:16px}
+.dfoot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--surface)}
+</style>
+</head>
+<body>
+
+<section id="login" class="panel" style="max-width:360px;margin:15vh auto 0" hidden>
+  <h1>Old Street Hotel</h1>
+  <p class="sub" style="margin:4px 0 8px">Front desk. Enter the shared password to continue.</p>
+  <form id="lf"><label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password">
+  <div id="lerr" class="msg err"></div>
+  <button class="primary" type="submit" style="width:100%">Sign in</button></form>
+</section>
+
+<main id="app" hidden>
+  <div class="top">
+    <div><h1>Old Street Hotel</h1><p class="sub">Front desk · <span id="todayLabel"></span> · <button class="lk" id="out" type="button">Sign out</button></p></div>
+    <button class="primary" id="newBtn" type="button">+ New reservation</button>
+  </div>
+  <div id="mode" class="warn" hidden></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="today" aria-selected="true">Today</button>
+    <button class="tab" role="tab" data-v="cal" aria-selected="false">Room calendar</button>
+    <button class="tab" role="tab" data-v="list" aria-selected="false">Reservations</button>
+    <button class="tab" role="tab" data-v="rates" aria-selected="false">Rooms &amp; rates</button>
+  </div>
+
+  <!-- TODAY -->
+  <section id="v-today">
+    <div class="stats">
+      <div class="stat"><span class="small">Occupied tonight</span><b id="stOcc">0 / 10</b></div>
+      <div class="stat"><span class="small">Arrivals today</span><b id="stArr">0</b></div>
+      <div class="stat"><span class="small">Departures today</span><b id="stDep">0</b></div>
+      <div class="stat"><span class="small">Unpaid balance (in house)</span><b id="stBal" class="owe">0.00 ₼</b></div>
+    </div>
+    <div class="cols">
+      <section class="panel"><h2>Arrivals</h2><div id="arrivals"></div></section>
+      <section class="panel"><h2>Departures</h2><div id="departures"></div></section>
+      <section class="panel"><h2>In house</h2><div id="inhouse"></div></section>
+    </div>
+    <section class="panel"><h2>Free rooms tonight</h2><div id="freeRooms" class="tools"></div></section>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="v-cal" hidden>
+    <section class="panel">
+      <div class="tools" style="justify-content:space-between;margin-bottom:12px">
+        <div class="tools">
+          <button class="ghost" id="calPrev" type="button" aria-label="Previous week">←</button>
+          <button class="ghost" id="calToday" type="button">Today</button>
+          <button class="ghost" id="calNext" type="button" aria-label="Next week">→</button>
+          <input type="date" id="calStart" style="width:auto" aria-label="Start date">
+        </div>
+        <span class="small">Click an empty cell to book that room from that night.</span>
+      </div>
+      <div class="scroll"><table class="cal" id="cal"></table></div>
+      <div class="legend small"><span><span class="badge s-booked">Booked</span></span><span><span class="badge s-in">Checked in</span></span><span><span class="badge s-out">Checked out</span></span><span>· ₼ = balance still due</span></div>
+    </section>
+  </section>
+
+  <!-- LIST -->
+  <section id="v-list" hidden>
+    <section class="panel">
+      <div class="tools" style="margin-bottom:12px">
+        <input type="search" id="lq" placeholder="Search guest, phone, room or note" style="flex:1;min-width:200px;width:auto" aria-label="Search reservations">
+        <select id="lstatus" style="width:auto" aria-label="Status"><option value="active">Upcoming &amp; in house</option><option value="">All statuses</option><option value="booked">Booked</option><option value="in">Checked in</option><option value="out">Checked out</option><option value="cancelled">Cancelled</option></select>
+        <select id="lbal" style="width:auto" aria-label="Balance"><option value="">Any balance</option><option value="owe">With balance due</option></select>
+        <button class="ghost" id="csv" type="button">Export CSV</button>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th class="num">Nights</th><th>Status</th><th class="num">Total</th><th class="num">Balance</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
+      <div id="lnone" class="empty" hidden>No reservations match.</div>
+    </section>
+  </section>
+
+  <!-- RATES -->
+  <section id="v-rates" hidden>
+    <section class="panel" style="max-width:560px">
+      <h2>Nightly rates by room type</h2>
+      <p class="small" style="margin:0 0 8px">These fill in the rate when you create a reservation. You can still change the rate on each reservation.</p>
+      <div id="rateForm"></div>
+      <button class="primary" id="saveRates" type="button" style="margin-top:14px">Save rates</button>
+      <div id="rmsg" class="msg"></div>
+    </section>
+    <section class="panel" style="max-width:560px">
+      <h2>Rooms</h2>
+      <div id="roomList"></div>
+    </section>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <div class="dhead"><h2 id="dTitle" style="margin:0">New reservation</h2><button class="ghost" id="dClose" type="button" aria-label="Close">✕</button></div>
+  <div class="dbody">
+    <div class="formcols">
+      <div>
+        <label for="fName">Guest name</label><input id="fName" maxlength="80" autocomplete="off">
+        <div class="grid2">
+          <div><label for="fPhone">Phone</label><input id="fPhone" type="tel" maxlength="30" autocomplete="off"></div>
+          <div><label for="fEmail">Email (optional)</label><input id="fEmail" type="email" maxlength="80" autocomplete="off"></div>
+        </div>
+        <div class="grid3">
+          <div><label for="fAdults">Adults</label><input id="fAdults" type="number" min="1" step="1" value="1"></div>
+          <div><label for="fKids">Children</label><input id="fKids" type="number" min="0" step="1" value="0"></div>
+          <div><label for="fSource">Source</label><input id="fSource" list="sources" maxlength="40" placeholder="Walk-in, phone…"></div>
+        </div>
+        <datalist id="sources"><option value="Walk-in"><option value="Phone"><option value="WhatsApp"><option value="Booking.com"><option value="Airbnb"><option value="Expedia"><option value="Website"></datalist>
+        <div class="grid3">
+          <div><label for="fIn">Check-in</label><input id="fIn" type="date"></div>
+          <div><label for="fOut">Check-out</label><input id="fOut" type="date"></div>
+          <div><label for="fRoom">Room</label><select id="fRoom"></select></div>
+        </div>
+        <div id="availMsg" class="small" style="margin-top:6px"></div>
+        <div class="grid3">
+          <div><label for="fRate">Rate per night (₼)</label><input id="fRate" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          <div><label for="fExtra">Extras (₼)</label><input id="fExtra" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div>
+          <div><label for="fStatus">Status</label><select id="fStatus"><option value="booked">Booked</option><option value="in">Checked in</option><option value="out">Checked out</option><option value="cancelled">Cancelled</option></select></div>
+        </div>
+        <label for="fNote">Note</label><textarea id="fNote" rows="2" maxlength="400"></textarea>
+      </div>
+      <div>
+        <div class="panel" style="margin:0">
+          <h2>Bill</h2>
+          <div class="sum"><span id="bNights">0 nights × 0.00 ₼</span><b id="bRoom">0.00 ₼</b></div>
+          <div class="sum"><span>Extras</span><b id="bExtra">0.00 ₼</b></div>
+          <div class="sum"><span>Total</span><b id="bTotal">0.00 ₼</b></div>
+          <div class="sum"><span>Paid</span><b id="bPaid" class="paid">0.00 ₼</b></div>
+          <div class="sum"><span>Balance due</span><b id="bDue">0.00 ₼</b></div>
+          <h2 style="margin-top:14px">Payments</h2>
+          <div id="payList"></div>
+          <div class="grid3" style="align-items:end">
+            <div><label for="pAmt">Amount (₼)</label><input id="pAmt" type="number" min="0" step="0.01" inputmode="decimal"></div>
+            <div><label for="pMethod">Method</label><select id="pMethod"><option>Cash</option><option>Card</option><option>Bank transfer</option><option>Online (OTA)</option><option>Other</option></select></div>
+            <div><label for="pDate">Date</label><input id="pDate" type="date"></div>
+          </div>
+          <button class="ghost" id="pAdd" type="button" style="margin-top:8px;width:100%">Add payment</button>
+        </div>
+      </div>
+    </div>
+    <div id="fmsg" class="msg err"></div>
+  </div>
+  <div class="dfoot">
+    <div class="tools">
+      <button class="ghost" id="qIn" type="button" hidden>Check in</button>
+      <button class="ghost" id="qOut" type="button" hidden>Check out</button>
+      <button class="ghost danger" id="qCancel" type="button" hidden>Cancel reservation</button>
+      <button class="ghost danger" id="qDel" type="button" hidden>Delete</button>
+    </div>
+    <div class="tools"><button class="ghost" id="dClose2" type="button">Close</button><button class="primary" id="fSave" type="button">Save reservation</button></div>
+  </div>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { FIREBASE_CONFIG, SHARED_EMAIL } from "./config.js";
+(function(){
+/* Rooms of Old Street Hotel. Edit this list if rooms change. */
+var ROOMS=[
+  {n:"101",t:"Standard"},{n:"102",t:"Twin"},
+  {n:"201",t:"Deluxe"},{n:"202",t:"Standard"},{n:"203",t:"Standard"},{n:"204",t:"Comfort"},
+  {n:"301",t:"Deluxe"},{n:"302",t:"Standard"},{n:"303",t:"Standard"},{n:"304",t:"Comfort"}
+];
+var TYPES=["Standard","Twin","Comfort","Deluxe"];
+var STATUS={booked:"Booked",in:"Checked in",out:"Checked out",cancelled:"Cancelled"};
+var CAL_DAYS=14;
+
+var $=function(i){return document.getElementById(i)};
+var res={}, settings={rates:{}}, store=null, editing=null, draftPays=[], calStart=null, view="today";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return (Number(n)||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₼"}
+function r2(n){return Math.round(n*100)/100}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function today(){return ymd(new Date())}
+function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d)}
+function nights(a,b){if(!a||!b)return 0;return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5)}
+function dstr(s){return s?new Date(s+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):""}
+function newId(){return "r_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function roomType(n){var r=ROOMS.filter(function(x){return x.n===n})[0];return r?r.t:""}
+function showMode(t){$("mode").hidden=!t;$("mode").textContent=t}
+function fail(){showMode("Could not save. Check your connection and try again.")}
+
+/* ---------- Firestore ---------- */
+function cloudStore(db){
+  var col=collection(db,"hotel");
+  return{
+    start:function(cb){
+      onSnapshot(col,function(snap){
+        var r={},st=null;
+        snap.forEach(function(d){if(d.id==="settings")st=d.data();else if(d.id.indexOf("r_")===0)r[d.id]=d.data()});
+        res=r;if(st)settings={rates:Object.assign({},st.rates||{})};showMode("");cb();
+      },function(){showMode("Could not load reservations. Check your connection, then reload the page.")});
+    },
+    put:function(i,d){return setDoc(doc(col,i),d)},
+    del:function(i){return deleteDoc(doc(col,i))},
+    saveSettings:function(s){return setDoc(doc(col,"settings"),s)}
+  };
+}
+
+/* ---------- model ---------- */
+function calc(r){
+  var n=nights(r.in,r.out),room=r2(n*(Number(r.rate)||0)),total=r2(room+(Number(r.extra)||0));
+  var paid=r2((r.pays||[]).reduce(function(s,p){return s+(Number(p.amt)||0)},0));
+  return{n:n,room:room,total:total,paid:paid,due:r2(total-paid)};
+}
+function all(){return Object.keys(res).map(function(k){return Object.assign({id:k},res[k])})}
+function active(r){return r.status!=="cancelled"}
+function covers(r,day){return r.in<=day&&day<r.out}
+function clash(room,a,b,skip){
+  /* a checked-out guest has left, so their room is free again */
+  return all().filter(function(r){return r.id!==skip&&(r.status==="booked"||r.status==="in")&&r.room===room&&r.in<b&&a<r.out})[0];
+}
+function badge(s){return '<span class="badge s-'+s+'">'+STATUS[s]+'</span>'}
+
+/* ---------- views ---------- */
+function setView(v){view=v;document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===v)});["today","cal","list","rates"].forEach(function(x){$("v-"+x).hidden=x!==v});render()}
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){setView(b.dataset.v)}});
+function render(){
+  $("todayLabel").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  if(view==="today")renderToday();
+  else if(view==="cal")renderCal();
+  else if(view==="list")renderList();
+  else renderRates();
+}
+function miniRow(r,act){
+  var c=calc(r);
+  return '<div class="sum"><div><b>'+esc(r.name)+'</b> · Room '+esc(r.room)+'<div class="small">'+esc(dstr(r.in))+' → '+esc(dstr(r.out))+' · '+c.n+' night'+(c.n===1?'':'s')+(c.due>0?' · <span class="owe">'+money(c.due)+' due</span>':'')+'</div></div>'+
+    '<div class="tools" style="flex-wrap:nowrap">'+(act?'<button class="ghost" data-q="'+act+'" data-id="'+esc(r.id)+'">'+(act==="in"?"Check in":"Check out")+'</button>':'')+'<button class="lk" data-open="'+esc(r.id)+'">Open</button></div></div>';
+}
+function renderToday(){
+  var t=today(),a=all().filter(active);
+  var arr=a.filter(function(r){return r.in===t&&r.status==="booked"});
+  var late=a.filter(function(r){return r.in<t&&r.status==="booked"&&r.out>t});
+  var dep=a.filter(function(r){return r.status==="in"&&r.out<=t});
+  var inh=a.filter(function(r){return r.status==="in"});
+  var occ=a.filter(function(r){return (r.status==="in"||r.status==="booked")&&covers(r,t)});
+  var occRooms={};occ.forEach(function(r){occRooms[r.room]=1});
+  $("stOcc").textContent=Object.keys(occRooms).length+" / "+ROOMS.length;
+  $("stArr").textContent=arr.length;$("stDep").textContent=dep.length;
+  $("stBal").textContent=money(inh.reduce(function(s,r){return s+Math.max(0,calc(r).due)},0));
+  $("arrivals").innerHTML=(arr.concat(late).map(function(r){return miniRow(r,"in")}).join("")||'<div class="empty">No arrivals today.</div>')+(late.length?'<p class="small">Includes '+late.length+' reservation'+(late.length>1?'s':'')+' that should already have checked in.</p>':'');
+  $("departures").innerHTML=dep.map(function(r){return miniRow(r,"out")}).join("")||'<div class="empty">No departures today.</div>';
+  $("inhouse").innerHTML=inh.sort(function(x,y){return x.room.localeCompare(y.room)}).map(function(r){return miniRow(r,"")}).join("")||'<div class="empty">No guests checked in.</div>';
+  var free=ROOMS.filter(function(r){return !occRooms[r.n]});
+  $("freeRooms").innerHTML=free.length?free.map(function(r){return '<button class="ghost" data-book="'+r.n+'" data-day="'+t+'">'+r.n+' · '+r.t+'</button>'}).join(""):'<div class="empty">All rooms are taken tonight.</div>';
+}
+function renderCal(){
+  if(!calStart)calStart=addDays(today(),-1);
+  $("calStart").value=calStart;
+  var days=[];for(var i=0;i<CAL_DAYS;i++)days.push(addDays(calStart,i));
+  var end=days[days.length-1],t=today();
+  var h='<colgroup><col style="width:110px">'+days.map(function(){return '<col>'}).join("")+'</colgroup><thead><tr><th class="room">Room</th>'+days.map(function(d){var dt=new Date(d+"T00:00:00");return '<th class="'+(d===t?'tdy':'')+'">'+dt.toLocaleDateString("en-GB",{weekday:"short"})+'<br>'+dt.getDate()+' '+dt.toLocaleDateString("en-GB",{month:"short"})+'</th>'}).join("")+'</tr></thead><tbody>';
+  var list=all().filter(active);
+  ROOMS.forEach(function(room){
+    h+='<tr><td class="room"><b>'+room.n+'</b><span class="small">'+room.t+'</span></td>';
+    var i=0;
+    while(i<days.length){
+      var d=days[i];
+      var r=list.filter(function(x){return x.room===room.n&&covers(x,d)})[0];
+      if(r){
+        var span=1;while(i+span<days.length&&covers(r,days[i+span]))span++;
+        var c=calc(r);
+        h+='<td colspan="'+span+'"><button class="bk s-'+r.status+'" data-open="'+esc(r.id)+'" title="'+esc(r.name+" · "+dstr(r.in)+" → "+dstr(r.out)+(c.due>0?" · "+money(c.due)+" due":""))+'">'+(r.in<calStart?'← ':'')+esc(r.name)+(c.due>0?' · ₼':'')+'</button></td>';
+        i+=span;
+      }else{
+        h+='<td class="free'+(d===t?' tdy':'')+'" data-book="'+room.n+'" data-day="'+d+'" title="Book room '+room.n+' from '+esc(dstr(d))+'"></td>';i++;
+      }
+    }
+    h+='</tr>';
+  });
+  $("cal").innerHTML=h+'</tbody>';
+}
+function listRows(){
+  var q=$("lq").value.trim().toLowerCase(),s=$("lstatus").value,b=$("lbal").value;
+  return all().filter(function(r){
+    if(s==="active"&&!(r.status==="booked"||r.status==="in"))return false;
+    if(s&&s!=="active"&&r.status!==s)return false;
+    if(b==="owe"&&!(calc(r).due>0&&r.status!=="cancelled"))return false;
+    if(q&&[r.name,r.phone,r.email,r.room,r.note,r.source].join(" ").toLowerCase().indexOf(q)<0)return false;
+    return true;
+  }).sort(function(x,y){return s==="out"||s==="cancelled"||s===""?y.in.localeCompare(x.in):x.in.localeCompare(y.in)});
+}
+function renderList(){
+  var rows=listRows();
+  $("ltb").innerHTML=rows.map(function(r){var c=calc(r);
+    return '<tr><td><b>'+esc(r.name)+'</b><div class="small">'+esc(r.phone||"")+'</div></td><td>'+esc(r.room)+'<div class="small">'+esc(roomType(r.room))+'</div></td><td>'+esc(dstr(r.in))+'</td><td>'+esc(dstr(r.out))+'</td><td class="num">'+c.n+'</td><td>'+badge(r.status)+'</td><td class="num">'+money(c.total)+'</td><td class="num '+(c.due>0&&r.status!=="cancelled"?'owe':'paid')+'">'+money(c.due)+'</td><td><button class="lk" data-open="'+esc(r.id)+'">Open</button></td></tr>'}).join("");
+  $("lnone").hidden=rows.length>0;
+}
+function renderRates(){
+  if(document.activeElement&&document.activeElement.id&&document.activeElement.id.indexOf("rate_")===0)return;
+  $("rateForm").innerHTML=TYPES.map(function(t){var c=ROOMS.filter(function(r){return r.t===t}).length;return '<label for="rate_'+t+'">'+t+' ('+c+' room'+(c>1?'s':'')+')</label><input id="rate_'+t+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Not set" value="'+(settings.rates[t]!=null?esc(settings.rates[t]):'')+'">'}).join("");
+  $("roomList").innerHTML=TYPES.map(function(t){return '<div class="sum"><span>'+t+'</span><b>'+ROOMS.filter(function(r){return r.t===t}).map(function(r){return r.n}).join(", ")+'</b></div>'}).join("");
+}
+$("saveRates").onclick=function(){
+  var rates={};TYPES.forEach(function(t){var v=parseFloat($("rate_"+t).value);if(v>=0)rates[t]=r2(v)});
+  settings.rates=rates;Promise.resolve(store.saveSettings(settings)).then(function(){$("rmsg").className="msg okm";$("rmsg").textContent="Rates saved."}).catch(fail);
+};
+
+/* ---------- calendar nav ---------- */
+$("calPrev").onclick=function(){calStart=addDays(calStart,-7);renderCal()};
+$("calNext").onclick=function(){calStart=addDays(calStart,7);renderCal()};
+$("calToday").onclick=function(){calStart=addDays(today(),-1);renderCal()};
+$("calStart").onchange=function(){if(this.value){calStart=this.value;renderCal()}};
+["lq"].forEach(function(i){$(i).oninput=renderList});
+["lstatus","lbal"].forEach(function(i){$(i).onchange=renderList});
+
+/* clicks anywhere: open / book / quick actions */
+document.addEventListener("click",function(ev){
+  var o=ev.target.closest("[data-open]");if(o){openRes(o.getAttribute("data-open"));return}
+  var b=ev.target.closest("[data-book]");if(b){openNew(b.getAttribute("data-book"),b.getAttribute("data-day"));return}
+  var q=ev.target.closest("[data-q]");if(q){quick(q.getAttribute("data-id"),q.getAttribute("data-q"))}
+});
+function quick(id,act){
+  var r=res[id];if(!r)return;
+  if(act==="in"){
+    var x=clash(r.room,r.in,r.out,id);if(x&&x.status==="in"){alert("Room "+r.room+" still has "+x.name+" checked in. Check them out first.");return}
+    res[id]=Object.assign({},r,{status:"in",inAt:Date.now()});
+  }else if(act==="out"){
+    var c=calc(r);
+    if(c.due>0&&!confirm(r.name+" still owes "+money(c.due)+". Check out anyway?"))return;
+    res[id]=Object.assign({},r,{status:"out",outAt:Date.now()});
+  }
+  Promise.resolve(store.put(id,res[id])).catch(fail);render();
+}
+
+/* ---------- reservation dialog ---------- */
+function fillRooms(sel){
+  $("fRoom").innerHTML=TYPES.map(function(t){return '<optgroup label="'+t+'">'+ROOMS.filter(function(r){return r.t===t}).map(function(r){return '<option value="'+r.n+'">'+r.n+' · '+t+'</option>'}).join("")+'</optgroup>'}).join("");
+  if(sel)$("fRoom").value=sel;
+}
+function defaultRate(){var v=settings.rates[roomType($("fRoom").value)];return v!=null?v:""}
+function openNew(room,day){
+  editing=null;draftPays=[];fillRooms(room||ROOMS[0].n);
+  var d=day||today();
+  ["fName","fPhone","fEmail","fSource","fNote","pAmt"].forEach(function(i){$(i).value=""});
+  $("fAdults").value=1;$("fKids").value=0;$("fIn").value=d;$("fOut").value=addDays(d,1);$("fExtra").value=0;$("fStatus").value="booked";
+  $("fRate").value=defaultRate();$("pDate").value=today();
+  $("dTitle").textContent="New reservation";["qIn","qOut","qCancel","qDel"].forEach(function(i){$(i).hidden=true});
+  $("fmsg").textContent="";updateBill();$("dlg").showModal();$("fName").focus();
+}
+function openRes(id){
+  var r=res[id];if(!r)return;editing=id;draftPays=(r.pays||[]).slice();fillRooms(r.room);
+  $("fName").value=r.name||"";$("fPhone").value=r.phone||"";$("fEmail").value=r.email||"";$("fSource").value=r.source||"";$("fNote").value=r.note||"";
+  $("fAdults").value=r.adults||1;$("fKids").value=r.kids||0;$("fIn").value=r.in;$("fOut").value=r.out;$("fRate").value=r.rate;$("fExtra").value=r.extra||0;$("fStatus").value=r.status;
+  $("pAmt").value="";$("pDate").value=today();
+  $("dTitle").textContent=(r.name||"Reservation")+" · Room "+r.room;
+  $("qIn").hidden=r.status!=="booked";$("qOut").hidden=r.status!=="in";$("qCancel").hidden=!(r.status==="booked");$("qDel").hidden=false;
+  $("fmsg").textContent="";updateBill();$("dlg").showModal();
+}
+function formRec(){
+  return{name:$("fName").value.trim(),phone:$("fPhone").value.trim(),email:$("fEmail").value.trim(),source:$("fSource").value.trim(),note:$("fNote").value.trim(),
+    adults:Math.max(1,parseInt($("fAdults").value,10)||1),kids:Math.max(0,parseInt($("fKids").value,10)||0),
+    in:$("fIn").value,out:$("fOut").value,room:$("fRoom").value,rate:r2(parseFloat($("fRate").value)||0),extra:r2(parseFloat($("fExtra").value)||0),
+    status:$("fStatus").value,pays:draftPays.slice()};
+}
+function updateBill(){
+  var r=formRec(),c=calc(r);
+  $("bNights").textContent=c.n+" night"+(c.n===1?"":"s")+" × "+money(r.rate);$("bRoom").textContent=money(c.room);$("bExtra").textContent=money(r.extra);
+  $("bTotal").textContent=money(c.total);$("bPaid").textContent=money(c.paid);$("bDue").textContent=money(c.due);$("bDue").className=c.due>0?"owe":"paid";
+  $("payList").innerHTML=draftPays.length?draftPays.map(function(p,i){return '<div class="sum"><span>'+esc(dstr(p.d))+' · '+esc(p.m)+'</span><span><b>'+money(p.amt)+'</b> <button class="lk" data-rmpay="'+i+'">Remove</button></span></div>'}).join(""):'<div class="small" style="margin-bottom:6px">No payments yet.</div>';
+  var msg="";
+  if(r.in&&r.out){
+    if(c.n<=0)msg='<span class="owe">Check-out must be after check-in.</span>';
+    else{var x=clash(r.room,r.in,r.out,editing);msg=x?'<span class="owe">Room '+esc(r.room)+' is taken by '+esc(x.name)+' ('+esc(dstr(x.in))+' → '+esc(dstr(x.out))+').</span>':'<span class="paid">Room '+esc(r.room)+' is free for these dates.</span>'}
+  }
+  $("availMsg").innerHTML=msg;
+}
+["fIn","fOut","fRate","fExtra"].forEach(function(i){$(i).addEventListener("input",updateBill)});
+$("fIn").addEventListener("change",function(){if($("fIn").value&&(!$("fOut").value||$("fOut").value<=$("fIn").value)){$("fOut").value=addDays($("fIn").value,1)}updateBill()});
+$("fRoom").addEventListener("change",function(){if(!editing||!$("fRate").value){var v=defaultRate();if(v!=="")$("fRate").value=v}updateBill()});
+$("pAdd").onclick=function(){
+  var a=parseFloat($("pAmt").value);if(!(a>0)){$("fmsg").textContent="Enter a payment amount greater than 0.";return}
+  draftPays.push({amt:r2(a),m:$("pMethod").value,d:$("pDate").value||today()});$("pAmt").value="";$("fmsg").textContent="";updateBill();
+};
+$("payList").onclick=function(ev){var b=ev.target.closest("[data-rmpay]");if(!b)return;draftPays.splice(+b.getAttribute("data-rmpay"),1);updateBill()};
+function close(){$("dlg").close()}
+$("dClose").onclick=close;$("dClose2").onclick=close;
+$("fSave").onclick=function(){
+  var r=formRec();
+  if(!r.name){$("fmsg").textContent="Enter the guest's name.";return}
+  if(!r.in||!r.out||nights(r.in,r.out)<=0){$("fmsg").textContent="Check-out must be after check-in.";return}
+  if(r.status!=="cancelled"){var x=clash(r.room,r.in,r.out,editing);if(x){$("fmsg").textContent="Room "+r.room+" is already taken by "+x.name+" for part of these dates.";return}}
+  var old=editing&&res[editing],id=editing||newId();
+  r.ts=old?(old.ts||Date.now()):Date.now();
+  if(old&&old.inAt)r.inAt=old.inAt;if(old&&old.outAt)r.outAt=old.outAt;
+  res[id]=r;Promise.resolve(store.put(id,r)).catch(fail);close();render();
+};
+$("qIn").onclick=function(){$("fStatus").value="in";$("fSave").onclick()};
+$("qOut").onclick=function(){var c=calc(formRec());if(c.due>0&&!confirm("Balance of "+money(c.due)+" is still due. Check out anyway?"))return;$("fStatus").value="out";$("fSave").onclick()};
+$("qCancel").onclick=function(){if(!confirm("Cancel this reservation? The room will become free."))return;$("fStatus").value="cancelled";$("fSave").onclick()};
+$("qDel").onclick=function(){if(!editing||!confirm("Delete this reservation permanently? This cannot be undone."))return;var id=editing;delete res[id];Promise.resolve(store.del(id)).catch(fail);close();render()};
+$("newBtn").onclick=function(){openNew()};
+
+/* ---------- CSV ---------- */
+function q(s){s=String(s==null?"":s);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+$("csv").onclick=function(){
+  var rows=["Guest,Phone,Email,Room,Type,Check-in,Check-out,Nights,Adults,Children,Source,Status,Rate,Extras,Total,Paid,Balance,Note"].concat(listRows().map(function(r){var c=calc(r);
+    return [q(r.name),q(r.phone),q(r.email),r.room,roomType(r.room),r.in,r.out,c.n,r.adults||1,r.kids||0,q(r.source),STATUS[r.status],(r.rate||0).toFixed(2),(r.extra||0).toFixed(2),c.total.toFixed(2),c.paid.toFixed(2),c.due.toFixed(2),q(r.note)].join(",")}));
+  var u=URL.createObjectURL(new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv"})),a=document.createElement("a");
+  a.href=u;a.download="reservations-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+};
+
+/* ---------- start ---------- */
+var app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),started=false;
+onAuthStateChanged(auth,function(u){
+  $("login").hidden=!!u;$("app").hidden=!u;
+  if(u&&!started){started=true;store=cloudStore(db);store.start(render);render()}
+  if(!u)$("pw").focus();
+});
+$("lf").addEventListener("submit",function(ev){
+  ev.preventDefault();$("lerr").textContent="";
+  signInWithEmailAndPassword(auth,SHARED_EMAIL,$("pw").value).catch(function(e){
+    $("lerr").textContent=(e&&e.code==="auth/network-request-failed")?"Network error. Try again.":"Wrong password.";
+  });
+});
+$("out").onclick=function(){signOut(auth).then(function(){location.reload()})};
+setInterval(function(){if(store&&view==="today")render()},60000);
+})();
+</script>
+</body>
+</html>
