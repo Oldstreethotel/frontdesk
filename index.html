@@ -61,9 +61,9 @@ main{max-width:1400px;margin:0 auto;padding:16px}
 /* booking form */
 .fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .fgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:0 12px}
-.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
-@media(max-width:1100px){.c2{grid-column:span 3}.c3{grid-column:span 4}.c4{grid-column:span 6}}
-@media(max-width:640px){.c2,.c3{grid-column:span 6}.c4,.c6{grid-column:span 12}}
+.c1{grid-column:span 1}.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+@media(max-width:1100px){.c1,.c2{grid-column:span 3}.c3{grid-column:span 4}.c4{grid-column:span 6}}
+@media(max-width:640px){.c1,.c2,.c3{grid-column:span 6}.c4,.c6{grid-column:span 12}}
 .pricebox{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:2px 12px 12px;margin-top:12px}
 .pricebox .fgrid label{margin-top:10px}
 .big input{font-weight:800;font-size:1.05rem}
@@ -132,9 +132,10 @@ main{max-width:1400px;margin:0 auto;padding:16px}
       </div>
       <div class="fgrid">
         <div class="c2"><label for="fNo">Booking #</label><input id="fNo" readonly></div>
-        <div class="c4"><label for="fName">Guest name</label><input id="fName" maxlength="80" autocomplete="off"></div>
+        <div class="c3"><label for="fName">Guest name</label><input id="fName" maxlength="80" autocomplete="off"></div>
         <div class="c2"><label for="fPhone">Phone</label><input id="fPhone" type="tel" maxlength="30" autocomplete="off"></div>
-        <div class="c2"><label for="fGuests"># of guests</label><input id="fGuests" type="number" min="1" step="1" value="1"></div>
+        <div class="c1"><label for="fAdults">Adults</label><input id="fAdults" type="number" min="1" step="1" value="1"></div>
+        <div class="c2"><label for="fKids">Children</label><input id="fKids" type="number" min="0" step="1" value="0"></div>
         <div class="c2"><label for="fStatus">Status</label><select id="fStatus"></select></div>
 
         <div class="c2"><label for="fRoom">Room</label><select id="fRoom"></select></div>
@@ -149,10 +150,9 @@ main{max-width:1400px;margin:0 auto;padding:16px}
       </div>
       <div class="pricebox">
         <div class="fgrid">
-          <div class="c3"><label for="fRate">Price per night (₼)</label><input id="fRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
-          <div class="c3 big"><label for="fTotal">Guest will pay, total (₼) <button class="lk" id="fAuto" type="button" hidden style="text-transform:none;letter-spacing:0;font-size:.75rem">use nights × price</button></label><input id="fTotal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
-          <div class="c3"><label for="fPaid">Paid so far (₼)</label><input id="fPaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
-          <div class="c3 big"><label for="fBal">Balance to pay (₼)</label><input id="fBal" readonly></div>
+          <div class="c4 big"><label for="fTotal">Reservation price, whole stay (₼)</label><input id="fTotal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 245"></div>
+          <div class="c4"><label for="fPaid">Paid so far (₼)</label><input id="fPaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+          <div class="c4 big"><label for="fBal">Balance to pay (₼)</label><input id="fBal" readonly></div>
         </div>
         <div class="small" id="fPriceHint" style="margin-top:6px"></div>
       </div>
@@ -203,19 +203,14 @@ main{max-width:1400px;margin:0 auto;padding:16px}
 
   <!-- ROOMS -->
   <section id="v-rooms" hidden>
-    <div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+    <div style="max-width:560px">
       <section class="card" style="margin:0">
         <div class="fhead" style="margin-bottom:8px"><h2>Rooms</h2><button class="ghost" id="rAdd" type="button">+ Add room</button></div>
         <table><thead><tr><th>Room</th><th>Type</th><th></th></tr></thead><tbody id="rRows"></tbody></table>
         <datalist id="typeList"></datalist>
       </section>
-      <section class="card" style="margin:0">
-        <h2 style="margin-bottom:6px">Usual price per night</h2>
-        <p class="small" style="margin:0 0 6px">Filled in automatically on a new booking. You can still change the price on each booking.</p>
-        <div id="ratesForm"></div>
-      </section>
     </div>
-    <div class="tools" style="margin-top:14px"><button class="primary" id="rSave" type="button">Save rooms &amp; prices</button><span class="msg" id="rMsg" style="margin:0"></span></div>
+    <div class="tools" style="margin-top:14px"><button class="primary" id="rSave" type="button">Save rooms</button><span class="msg" id="rMsg" style="margin:0"></span></div>
   </section>
 </main>
 </div>
@@ -227,7 +222,7 @@ import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "ht
 import { FIREBASE_CONFIG, SHARED_EMAIL } from "./config.js";
 
 /* Firestore collection "hotel":
-   r_*      booking {no, name, phone, guests, status, room, in, out, source, note, rate, total, totalSet, paid, ts}
+   r_*      booking {no, name, phone, adults, kids, guests, status, room, in, out, source, note, total, totalSet, paid, ts}
    settings {rooms:[{n,t}], rates:{type:price}} */
 var DEF_ROOMS=[{n:"101",t:"Standard"},{n:"102",t:"Twin"},{n:"201",t:"Deluxe"},{n:"202",t:"Standard"},{n:"203",t:"Standard"},{n:"204",t:"Comfort"},{n:"301",t:"Deluxe"},{n:"302",t:"Standard"},{n:"303",t:"Standard"},{n:"304",t:"Comfort"}];
 var STATUS={pending:"Pending",booked:"Booked",in:"Checked in",out:"Checked out",noshow:"No show",cancelled:"Cancelled"};
@@ -235,7 +230,7 @@ var HOLDS={pending:1,booked:1,in:1};
 
 var $=function(i){return document.getElementById(i)};
 var res={},settings={rooms:DEF_ROOMS.slice(),rates:{}},store=null;
-var scrolledFor=null,view="schedule",month=thisMonth(),typeFilter="",editing=null,totalTouched=false,roomsDraft=null;
+var scrolledFor=null,view="schedule",month=thisMonth(),typeFilter="",editing=null,roomsDraft=null;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function r2(n){return Math.round((Number(n)||0)*100)/100}
@@ -276,12 +271,14 @@ function put(id,d){Promise.resolve(store.put(id,d)).catch(fail)}
 /* ---------- model ---------- */
 function norm(id,b){
   var st=STATUS[b.status]?b.status:"booked";
-  var guests=b.guests!=null?Number(b.guests):((Number(b.adults)||1)+(Number(b.kids)||0));
-  var n=nights(b.in,b.out),rate=Number(b.rate)||0,auto=r2(n*rate+(Number(b.extra)||0));
-  var total=b.totalSet?r2(b.total):auto;
+  var adults=b.adults!=null?Math.max(1,Number(b.adults)||1):Math.max(1,Number(b.guests)||1),kids=Math.max(0,Number(b.kids)||0);
+  var n=nights(b.in,b.out),rate=Number(b.rate)||0;
+  var total=b.totalSet||b.rate==null?r2(b.total):r2(n*rate+(Number(b.extra)||0));
   var paid=b.paid!=null?r2(b.paid):r2((b.pays||[]).reduce(function(s,p){return s+(Number(p.amt)||0)},0));
-  return{id:id,no:Number(b.no)||0,name:b.name||"",phone:b.phone||"",guests:guests||1,status:st,room:String(b.room||""),in:b.in||"",out:b.out||"",source:b.source||"",note:b.note||"",rate:rate,total:total,totalSet:!!b.totalSet,paid:paid,bal:r2(total-paid),n:n,ts:b.ts||0};
+  return{id:id,no:Number(b.no)||0,name:b.name||"",phone:b.phone||"",adults:adults,kids:kids,guests:adults+kids,status:st,room:String(b.room||""),in:b.in||"",out:b.out||"",source:b.source||"",note:b.note||"",total:total,paid:paid,bal:r2(total-paid),n:n,ts:b.ts||0};
 }
+function ppl(b){return b.adults+" adult"+(b.adults>1?"s":"")+(b.kids?", "+b.kids+" child"+(b.kids>1?"ren":""):"")}
+function perNight(b){return b.n>0?r2(b.total/b.n):0}
 function all(){return Object.keys(res).map(function(k){return norm(k,res[k])})}
 function roomType(n){var r=settings.rooms.filter(function(x){return x.n===n})[0];return r?r.t:""}
 function types(){var s={},o=[];settings.rooms.forEach(function(r){if(r.t&&!s[r.t]){s[r.t]=1;o.push(r.t)}});return o}
@@ -322,7 +319,7 @@ function renderSchedule(){
     while(i<days.length){
       var d=days[i],b=list.filter(function(x){return x.room===room.n&&covers(x,d)})[0];
       if(b){var span=1;while(i+span<days.length&&covers(b,days[i+span]))span++;
-        var tip=b.name+" · "+STATUS[b.status]+" · "+dlabel(b.in)+" → "+dlabel(b.out)+" · "+b.guests+" guest"+(b.guests>1?"s":"")+" · total "+money(b.total)+(b.bal>0?" · due "+money(b.bal):"");
+        var tip=b.name+" · "+STATUS[b.status]+" · "+dlabel(b.in)+" → "+dlabel(b.out)+" · "+ppl(b)+" · "+money(b.total)+(b.bal>0?" · due "+money(b.bal):"");
         h+='<td colspan="'+span+'"><button type="button" class="bar st-'+b.status+(editing===b.id?" sel":"")+'" data-open="'+esc(b.id)+'" title="'+esc(tip)+'">'+(b.in<first?"‹ ":"")+esc(b.name||"Guest")+(b.bal>0?" · ₼":"")+(b.out>end?" ›":"")+'</button></td>';
         i+=span;
       }else{var dt2=new Date(d+"T00:00:00"),wd2=dt2.getDay();
@@ -363,24 +360,23 @@ function fillRooms(sel){
 }
 $("fStatus").innerHTML=Object.keys(STATUS).map(function(k){return '<option value="'+k+'">'+STATUS[k]+'</option>'}).join("");
 $("lStatus").innerHTML='<option value="active">Pending, booked &amp; in house</option><option value="">All statuses</option>'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'">'+STATUS[k]+'</option>'}).join("");
-function defaultRate(){var v=settings.rates[roomType($("fRoom").value)];return v!=null&&v!==""?v:""}
 function newBooking(room,day){
-  editing=null;totalTouched=false;
+  editing=null;
   var d=day||today();
   fillRooms(room||sortRooms(settings.rooms)[0].n);
   $("fNo").value=nextNo();
   ["fName","fPhone","fSource","fNote","fTotal","fPaid"].forEach(function(i){$(i).value=""});
-  $("fGuests").value=1;$("fStatus").value="booked";$("fIn").value=d;$("fOut").value=addDays(d,1);$("fRate").value=defaultRate();
+  $("fAdults").value=1;$("fKids").value=0;$("fStatus").value="booked";$("fIn").value=d;$("fOut").value=addDays(d,1);
   $("fMsg").textContent="";$("fMsg").className="msg";
   if(view!=="schedule")setView("schedule");else render();
   $("formCard").scrollIntoView({behavior:"smooth",block:"start"});$("fName").focus();
 }
 function openBooking(id){
   var b=res[id]&&norm(id,res[id]);if(!b)return;
-  editing=id;totalTouched=b.totalSet||!!Number(res[id].extra);fillRooms(b.room);
-  $("fNo").value=b.no||"";$("fName").value=b.name;$("fPhone").value=b.phone;$("fGuests").value=b.guests;$("fStatus").value=b.status;
+  editing=id;fillRooms(b.room);
+  $("fNo").value=b.no||"";$("fName").value=b.name;$("fPhone").value=b.phone;$("fAdults").value=b.adults;$("fKids").value=b.kids;$("fStatus").value=b.status;
   $("fIn").value=b.in;$("fOut").value=b.out;$("fSource").value=b.source;$("fNote").value=b.note;
-  $("fRate").value=b.rate||"";$("fTotal").value=b.total||"";$("fPaid").value=b.paid||"";
+  $("fTotal").value=b.total||"";$("fPaid").value=b.paid||"";
   $("fMsg").textContent="";$("fMsg").className="msg";
   if(view!=="schedule")setView("schedule");else render();
   $("formCard").scrollIntoView({behavior:"smooth",block:"start"});
@@ -390,12 +386,9 @@ function refreshForm(){
   if(!editing)$("fNo").value=nextNo();
   $("fType").value=roomType($("fRoom").value);
   var n=formNights();$("fNights").value=n>0?n:"";
-  var rate=numv("fRate")||0;
-  if(!totalTouched)$("fTotal").value=n>0&&rate>0?r2(n*rate):"";
   var tot=numv("fTotal")||0,paid=numv("fPaid")||0,bal=r2(tot-paid);
   $("fBal").value=money(bal);$("fBal").style.color=bal>0?"var(--bad)":(tot>0?"var(--ok)":"");
-  $("fAuto").hidden=!totalTouched;
-  $("fPriceHint").textContent=n>0&&rate>0?n+" night"+(n>1?"s":"")+" × "+money(rate)+" = "+money(n*rate)+(totalTouched&&r2(n*rate)!==r2(tot)?" · total was changed by hand":""):"";
+  $("fPriceHint").textContent=n>0&&tot>0?"That is about "+money(tot/n)+" per night for "+n+" night"+(n>1?"s":"")+".":"Write the full amount the guest pays for the whole stay.";
   var c=n>0?clash($("fRoom").value,$("fIn").value,$("fOut").value,editing):null;
   var holds=HOLDS[$("fStatus").value];
   $("fConf").innerHTML=n<=0&&$("fIn").value&&$("fOut").value?'<span class="owe">Check out must be after check in</span>':(c&&holds?'<span class="owe">CONFLICT · Room '+esc(c.room)+' has '+esc(c.name)+' '+esc(dlabel(c.in))+' → '+esc(dlabel(c.out))+'</span>':(n>0?'<span class="paid">Room is free for these dates</span>':""));
@@ -405,11 +398,9 @@ function refreshForm(){
   $("fDel").hidden=!b;$("qIn").hidden=!(b&&(b.status==="booked"||b.status==="pending"));$("qOut").hidden=!(b&&b.status==="in");
   $("fSave").textContent=b?"Save changes":"Save booking";
 }
-["fIn","fOut","fRate","fPaid","fStatus"].forEach(function(i){$(i).addEventListener("input",refreshForm)});
+["fIn","fOut","fTotal","fPaid","fStatus"].forEach(function(i){$(i).addEventListener("input",refreshForm)});
 $("fIn").addEventListener("change",function(){if($("fIn").value&&(!$("fOut").value||$("fOut").value<=$("fIn").value))$("fOut").value=addDays($("fIn").value,1);refreshForm()});
-$("fRoom").addEventListener("change",function(){var v=defaultRate();if(!editing&&v!=="")$("fRate").value=v;refreshForm()});
-$("fTotal").addEventListener("input",function(){totalTouched=$("fTotal").value!=="";refreshForm()});
-$("fAuto").onclick=function(){totalTouched=false;refreshForm()};
+$("fRoom").addEventListener("change",refreshForm);
 function save(status){
   if(status)$("fStatus").value=status;
   var name=$("fName").value.trim(),a=$("fIn").value,b=$("fOut").value,room=$("fRoom").value,st=$("fStatus").value;
@@ -417,14 +408,14 @@ function save(status){
   if(!name){$("fMsg").textContent="Enter the guest name.";return false}
   if(!a||!b||nights(a,b)<=0){$("fMsg").textContent="Check out must be after check in.";return false}
   if(HOLDS[st]){var c=clash(room,a,b,editing);if(c){$("fMsg").textContent="Room "+room+" is already booked by "+c.name+" ("+dlabel(c.in)+" → "+dlabel(c.out)+"). Pick another room or other dates.";return false}}
-  var tot=numv("fTotal"),paid=numv("fPaid")||0,rate=numv("fRate")||0;
-  if(tot!=null&&tot<0||paid<0||rate<0){$("fMsg").textContent="Prices can’t be negative.";return false}
+  var tot=numv("fTotal")||0,paid=numv("fPaid")||0;
+  if(tot<0||paid<0){$("fMsg").textContent="Prices can’t be negative.";return false}
   var old=editing&&res[editing],id=editing||("r_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-  var rec={no:old&&old.no?old.no:nextNo(),name:name,phone:$("fPhone").value.trim(),guests:Math.max(1,parseInt($("fGuests").value,10)||1),status:st,room:room,in:a,out:b,
-    source:$("fSource").value.trim(),note:$("fNote").value.trim(),rate:r2(rate),total:r2(tot==null?nights(a,b)*rate:tot),totalSet:!!totalTouched,paid:r2(paid),ts:old&&old.ts?old.ts:Date.now()};
+  var rec={no:old&&old.no?old.no:nextNo(),name:name,phone:$("fPhone").value.trim(),adults:Math.max(1,parseInt($("fAdults").value,10)||1),kids:Math.max(0,parseInt($("fKids").value,10)||0),status:st,room:room,in:a,out:b,
+    source:$("fSource").value.trim(),note:$("fNote").value.trim(),total:r2(tot),totalSet:true,paid:r2(paid),ts:old&&old.ts?old.ts:Date.now()};
   res[id]=rec;put(id,rec);editing=id;
   if(a.slice(0,7)>month||b<=month+"-01")month=a.slice(0,7);
-  render();$("fMsg").className="msg okm";$("fMsg").textContent="Booking #"+rec.no+" saved.";
+  render();$("fMsg").className="msg okm";$("fMsg").textContent="Booking #"+rec.no+" saved."+(tot?"":" No price entered yet.");
   return true;
 }
 $("fSave").onclick=function(){save()};
@@ -452,7 +443,7 @@ function listRows(){
 function renderList(){
   var rows=listRows(),T=0,P=0,B=0;
   $("lRows").innerHTML=rows.map(function(b){T+=b.total;P+=b.paid;B+=b.bal;
-    return '<tr><td>'+(b.no||"")+'</td><td><b>'+esc(b.name)+'</b><div class="small">'+esc(b.phone)+(b.guests?" · "+b.guests+" guest"+(b.guests>1?"s":""):"")+'</div></td><td>'+esc(b.room)+'<div class="small">'+esc(roomType(b.room))+'</div></td><td>'+esc(dlabel(b.in))+'</td><td>'+esc(dlabel(b.out))+'</td><td class="num">'+b.n+'</td><td>'+badge(b.status)+'</td><td class="num">'+money(b.total)+'</td><td class="num">'+money(b.paid)+'</td><td class="num '+(b.bal>0?"owe":"paid")+'">'+money(b.bal)+'</td><td><button class="lk" type="button" data-open="'+esc(b.id)+'">Open</button></td></tr>'}).join("");
+    return '<tr><td>'+(b.no||"")+'</td><td><b>'+esc(b.name)+'</b><div class="small">'+esc(b.phone)+(b.phone?" · ":"")+ppl(b)+'</div></td><td>'+esc(b.room)+'<div class="small">'+esc(roomType(b.room))+'</div></td><td>'+esc(dlabel(b.in))+'</td><td>'+esc(dlabel(b.out))+'</td><td class="num">'+b.n+'</td><td>'+badge(b.status)+'</td><td class="num">'+money(b.total)+'</td><td class="num">'+money(b.paid)+'</td><td class="num '+(b.bal>0?"owe":"paid")+'">'+money(b.bal)+'</td><td><button class="lk" type="button" data-open="'+esc(b.id)+'">Open</button></td></tr>'}).join("");
   $("lFoot").innerHTML=rows.length?'<tr><td colspan="7"><b>'+rows.length+' booking'+(rows.length>1?"s":"")+'</b></td><td class="num"><b>'+money(T)+'</b></td><td class="num"><b>'+money(P)+'</b></td><td class="num"><b>'+money(B)+'</b></td><td></td></tr>':"";
   $("lNone").hidden=rows.length>0;
 }
@@ -460,26 +451,23 @@ function renderList(){
 ["lStatus","lFrom","lTo","lBal"].forEach(function(i){$(i).onchange=renderList});
 function csvq(s){s=String(s==null?"":s);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 $("csv").onclick=function(){
-  var rows=["Booking #,Guest,Phone,Guests,Room,Room type,Check in,Check out,Nights,Status,Source,Price per night,Total,Paid,Balance,Special requests"].concat(listRows().map(function(b){
-    return [b.no,csvq(b.name),csvq(b.phone),b.guests,b.room,csvq(roomType(b.room)),b.in,b.out,b.n,STATUS[b.status],csvq(b.source),b.rate.toFixed(2),b.total.toFixed(2),b.paid.toFixed(2),b.bal.toFixed(2),csvq(b.note)].join(",")}));
+  var rows=["Booking #,Guest,Phone,Adults,Children,Room,Room type,Check in,Check out,Nights,Status,Source,Reservation price,Per night,Paid,Balance,Special requests"].concat(listRows().map(function(b){
+    return [b.no,csvq(b.name),csvq(b.phone),b.adults,b.kids,b.room,csvq(roomType(b.room)),b.in,b.out,b.n,STATUS[b.status],csvq(b.source),b.total.toFixed(2),perNight(b).toFixed(2),b.paid.toFixed(2),b.bal.toFixed(2),csvq(b.note)].join(",")}));
   var u=URL.createObjectURL(new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv"})),a=document.createElement("a");
   a.href=u;a.download="old-street-bookings-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
 };
 
 /* ---------- rooms ---------- */
 function renderRooms(){
-  if(!roomsDraft)roomsDraft={rooms:sortRooms(settings.rooms),rates:Object.assign({},settings.rates)};
+  if(!roomsDraft)roomsDraft={rooms:sortRooms(settings.rooms)};
   var d=roomsDraft,ts={};d.rooms.forEach(function(r){if(r.t)ts[r.t]=1});
   $("typeList").innerHTML=Object.keys(ts).map(function(t){return '<option value="'+esc(t)+'">'}).join("");
   $("rRows").innerHTML=d.rooms.map(function(r,i){return '<tr><td style="width:110px"><input data-rn="'+i+'" value="'+esc(r.n)+'" maxlength="10" aria-label="Room number"></td><td><input data-rt="'+i+'" value="'+esc(r.t)+'" list="typeList" maxlength="40" aria-label="Room type"></td><td style="width:40px"><button class="lk danger" type="button" data-rdel="'+i+'" aria-label="Remove room '+esc(r.n)+'">×</button></td></tr>'}).join("");
-  $("ratesForm").innerHTML=Object.keys(ts).sort().map(function(t){var c=d.rooms.filter(function(r){return r.t===t}).length;return '<label for="rate_'+i18(t)+'">'+esc(t)+' · '+c+' room'+(c>1?"s":"")+'</label><input id="rate_'+i18(t)+'" data-rate="'+esc(t)+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Not set" value="'+(d.rates[t]!=null?esc(d.rates[t]):"")+'">'}).join("")||'<div class="empty">Add rooms with a type first.</div>';
 }
-function i18(t){return String(t).replace(/[^a-z0-9]/gi,"_")}
 document.addEventListener("input",function(e){
   var el=e.target;if(!roomsDraft)return;
   if(el.hasAttribute("data-rn"))roomsDraft.rooms[+el.getAttribute("data-rn")].n=el.value.trim();
   else if(el.hasAttribute("data-rt"))roomsDraft.rooms[+el.getAttribute("data-rt")].t=el.value.trim();
-  else if(el.hasAttribute("data-rate")){var v=parseFloat(el.value);if(isNaN(v))delete roomsDraft.rates[el.getAttribute("data-rate")];else roomsDraft.rates[el.getAttribute("data-rate")]=r2(v)}
 });
 document.addEventListener("change",function(e){if(e.target.hasAttribute("data-rt"))renderRooms()});
 document.addEventListener("click",function(e){var b=e.target.closest("[data-rdel]");if(!b)return;var i=+b.getAttribute("data-rdel"),r=roomsDraft.rooms[i];
@@ -490,8 +478,7 @@ $("rSave").onclick=function(){
   var d=roomsDraft,seen={};$("rMsg").className="msg err";
   for(var i=0;i<d.rooms.length;i++){var r=d.rooms[i];if(!r.n){$("rMsg").textContent="Every room needs a number.";return}if(seen[r.n]){$("rMsg").textContent="Room "+r.n+" is listed twice.";return}seen[r.n]=1}
   if(!d.rooms.length){$("rMsg").textContent="Keep at least one room.";return}
-  var ts={};d.rooms.forEach(function(r){if(r.t)ts[r.t]=1});var rates={};Object.keys(d.rates).forEach(function(t){if(ts[t])rates[t]=d.rates[t]});
-  settings={rooms:sortRooms(d.rooms),rates:rates};put("settings",settings);roomsDraft=null;renderRooms();
+  settings={rooms:sortRooms(d.rooms),rates:settings.rates||{}};put("settings",settings);roomsDraft=null;renderRooms();
   $("rMsg").className="msg okm";$("rMsg").textContent="Saved.";
 };
 
